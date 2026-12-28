@@ -16,7 +16,7 @@ function posted_image(?string $current)
         $dir = APP_ROOT . '/public/uploads/activities';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $name = bin2hex(random_bytes(12)) . '.' . $ext;
-        if (!move_uploaded_file($f['tmp_name'], "$dir/$name")) { flash('Could not save the image — check that public/uploads is writable.', 'err'); return false; }
+        if (!move_uploaded_file($f['tmp_name'], "$dir/$name")) { flash('Could not save the image - check that public/uploads is writable.', 'err'); return false; }
         return 'uploads/activities/' . $name;
     }
     $url = trim((string)($_POST['image_url'] ?? ''));
@@ -119,7 +119,7 @@ page_header('Activities', true);
     <div class="imgfield span2">
       <?php if ($src = activity_image($a, true)): ?><img class="imgprev" src="<?= e($src) ?>" alt=""><?php else: ?><div class="imgprev imgprev-empty">No image</div><?php endif; ?>
       <div class="imgfield-inputs">
-        <label class="field"><span>Image — upload new</span><input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="field"><span>Image - upload new</span><input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"></label>
         <label class="field"><span>…or image link (https://)</span><input name="image_url" value="<?= e(str_starts_with((string)$a['image'], 'https://') ? $a['image'] : '') ?>" placeholder="https://"></label>
         <?php if ($a['image']): ?><label class="check small"><input type="checkbox" name="image_remove" value="1"> Remove image</label><?php endif; ?>
       </div>
@@ -168,7 +168,7 @@ page_header('Activities', true);
     </div>
     <label class="field"><span>Description</span><textarea name="description" rows="2"></textarea></label>
     <label class="field"><span>Details for confirmed guests</span><textarea name="details" rows="2"></textarea></label>
-    <label class="field"><span>Image — upload</span><input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="field"><span>Image - upload</span><input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"></label>
     <label class="field"><span>…or image link (https://)</span><input name="image_url" placeholder="https://"></label>
     <div class="inline"><label class="check"><input type="checkbox" name="is_open" value="1" checked> Visible on sign-up form</label><button class="btn btn-primary">Add</button></div>
   </form>

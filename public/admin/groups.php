@@ -132,7 +132,7 @@ page_header('Groups', true);
   <?php if ($groups): ?>
   <div class="grid2">
     <?php foreach ($groups as $g): ?>
-      <label class="field"><span><?= e($g['name']) ?> — group result</span>
+      <label class="field"><span><?= e($g['name']) ?> - group result</span>
         <input name="group_result[<?= (int)$g['id'] ?>]" value="<?= e($g['result']) ?>" placeholder="e.g. 1st place / 12 points"></label>
     <?php endforeach; ?>
   </div>
@@ -148,11 +148,11 @@ page_header('Groups', true);
         <td data-label="Group">
           <?php if ($admin): ?>
           <select name="people[<?= (int)$p['id'] ?>][group]">
-            <option value="0">— none —</option>
+            <option value="0">- none -</option>
             <?php foreach ($groups as $g): ?><option value="<?= (int)$g['id'] ?>" <?= (int)$p['group_id'] === (int)$g['id'] ? 'selected' : '' ?>><?= e($g['name']) ?></option><?php endforeach; ?>
           </select>
           <?php else:
-            $gn = '—'; foreach ($groups as $g) if ((int)$g['id'] === (int)$p['group_id']) $gn = $g['name'];
+            $gn = '-'; foreach ($groups as $g) if ((int)$g['id'] === (int)$p['group_id']) $gn = $g['name'];
             echo e($gn);
           endif; ?>
         </td>

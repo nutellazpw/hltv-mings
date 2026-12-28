@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   [$aid, mb_substr(basename((string)$f['name']), 0, 255), $stored, $me['id']]);
                 flash('Uploaded.');
             } else {
-                flash('Could not save the file — check storage/docs permissions.', 'err');
+                flash('Could not save the file - check storage/docs permissions.', 'err');
             }
         }
     } elseif ($do === 'delete') {

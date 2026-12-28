@@ -10,6 +10,17 @@ CREATE TABLE IF NOT EXISTS hm_users (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS hm_password_tokens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,   -- sha256 of the token in the emailed link
+  purpose ENUM('reset','invite') NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES hm_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS hm_activities (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -101,7 +112,7 @@ INSERT INTO hm_activities (name, description, capacity, sort_order, image) VALUE
 ('Pilates', 'Subject to number of sign-ups.', 0, 6, 'https://images.unsplash.com/photo-1747239685045-fcbcf98985db?w=1200&h=675&fit=crop&q=80&auto=format');
 
 INSERT INTO hm_settings (k, v) VALUES
-('schema_version', '4'),
+('schema_version', '5'),
 ('decision_emails', 'immediate'),
 ('signups_open', '1'),
 ('intro_text', 'Pick the activity you would like to join during HLTV Awards week, plus a backup choice. Spots are limited — we will confirm your place by email.');

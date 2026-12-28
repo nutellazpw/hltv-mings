@@ -22,14 +22,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($do === 'create') {
         $name = trim((string)$_POST['name']);
         $email = mb_strtolower(trim((string)$_POST['email']));
-        $pass = (string)$_POST['password'];
-        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 8) {
-            flash('Name, valid email and a password of at least 8 characters are required.', 'err');
+        $pass = (string)($_POST['password'] ?? '');
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || ($pass !== '' && strlen($pass) < 8)) {
+            flash('Name and a valid email are required (and a password of at least 8 characters, if you set one).', 'err');
         } else {
             try {
-                q('INSERT INTO hm_users (name, email, pass_hash, role) VALUES (?, ?, ?, ?)', [$name, $email, password_hash($pass, PASSWORD_DEFAULT), $role]);
-                save_assignments((int)db()->lastInsertId(), (array)($_POST['acts'] ?? []));
-                flash("Account for $name created. Send them the login link and password.");
+                // No password given: store an unusable random one and email an invite link instead.
+                $hash = password_hash($pass !== '' ? $pass : bin2hex(random_bytes(24)), PASSWORD_DEFAULT);
+                q('INSERT INTO hm_users (name, email, pass_hash, role) VALUES (?, ?, ?, ?)', [$name, $email, $hash, $role]);
+                $newId = (int)db()->lastInsertId();
+                save_assignments($newId, (array)($_POST['acts'] ?? []));
+                if ($pass === '') {
+                    $ok = send_password_link(['id' => $newId, 'name' => $name, 'email' => $email], 'invite');
+                    flash($ok ? "Account for $name created - an invite was emailed to $email so they can set their own password."
+                              : "Account for $name created, but the invite email FAILED. Check Settings → Mail log, then use 'Send password link' in Team.", $ok ? 'ok' : 'err');
+                } else {
+                    flash("Account for $name created. Send them the login link and password.");
+                }
             } catch (PDOException $ex) {
                 flash('That email already has an account.', 'err');
             }
@@ -47,6 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             flash('Saved ' . $u['name'] . '.');
         }
+    } elseif ($do === 'send_link' && $uid) {
+        $u = q('SELECT * FROM hm_users WHERE id = ?', [$uid])->fetch();
+        if ($u) {
+            $ok = send_password_link($u, 'reset');
+            flash($ok ? 'Password link sent to ' . $u['email'] . ' (valid 1 hour).' : 'Sending failed - see Settings → Mail log.', $ok ? 'ok' : 'err');
+        }
     } elseif ($do === 'delete' && $uid) {
         if ($uid === (int)$me['id']) flash('You cannot delete your own account.', 'err');
         else { q('DELETE FROM hm_users WHERE id = ?', [$uid]); flash('Account deleted.'); }
@@ -61,7 +76,7 @@ foreach (q('SELECT * FROM hm_user_activity')->fetchAll() as $r) $assign[(int)$r[
 page_header('Team', true);
 ?>
 <div class="pagehead"><h1>Team</h1></div>
-<p class="muted small hint"><strong>Main admin</strong> — everything: sign-ups, activities, limits, groups, emails, team. <strong>Coordinator</strong> — only the activities ticked below: see guest details, check people in, read documents, enter results. Cannot change activities or accept/decline. Login page: <code><?= e(url('admin/')) ?></code></p>
+<p class="muted small hint"><strong>Main admin</strong> - everything: sign-ups, activities, limits, groups, emails, team. <strong>Coordinator</strong> - only the activities ticked below: see guest details, check people in, read documents, enter results. Cannot change activities or accept/decline. Login page: <code><?= e(url('admin/')) ?></code></p>
 
 <?php
 $actNames = [];
@@ -96,6 +111,7 @@ foreach ($users as $u):
     <label class="field"><span>New password (leave empty to keep)</span><input type="password" name="password" autocomplete="new-password"></label>
     <div class="form-actions span2">
       <button class="btn btn-primary" name="do" value="update">Save changes</button>
+      <button class="btn" name="do" value="send_link" formnovalidate data-confirm="Email <?= e($u['email']) ?> a link to choose a new password?">Send password link</button>
       <?php if ((int)$u['id'] !== (int)$me['id']): ?><button class="btn btn-danger" name="do" value="delete" data-confirm="Delete <?= e($u['name']) ?>?">Delete account</button><?php endif; ?>
     </div>
   </form>
@@ -113,11 +129,12 @@ foreach ($users as $u):
     <input type="hidden" name="do" value="create">
     <label class="field"><span>Name</span><input name="name" required></label>
     <label class="field"><span>Email (login)</span><input type="email" name="email" required autocomplete="off"></label>
-    <label class="field"><span>Password (min. 8)</span><input type="text" name="password" minlength="8" required autocomplete="off"></label>
+    <label class="field"><span>Password (optional)</span><input type="text" name="password" minlength="8" autocomplete="off" placeholder="Leave empty to email an invite"></label>
     <label class="field"><span>Role</span><select name="role"><option value="coordinator">Coordinator</option><option value="admin">Main admin</option></select></label>
     <fieldset class="field actchecks span2"><span>Activities</span>
       <?php foreach ($acts as $a): ?><label class="check small"><input type="checkbox" name="acts[]" value="<?= (int)$a['id'] ?>"> <?= e($a['name']) ?></label><?php endforeach; ?>
     </fieldset>
+    <p class="small muted span2">Leave the password empty and they get an email with a link to set their own (valid 7 days).</p>
     <div class="form-actions span2"><button class="btn btn-primary">Create account</button></div>
   </form>
   </div>

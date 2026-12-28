@@ -228,7 +228,60 @@ function migrate(): void
             q("UPDATE hm_signups SET notified = status WHERE status IN ('accepted','declined')");
         }
         set_setting('schema_version', '4');
+        $v = 4;
     }
+    if ($v < 5) {
+        q("CREATE TABLE IF NOT EXISTS hm_password_tokens (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            token_hash CHAR(64) NOT NULL UNIQUE,
+            purpose ENUM('reset','invite') NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES hm_users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        set_setting('schema_version', '5');
+    }
+}
+
+/* ---------- Password reset / invite links ---------- */
+/** Creates a one-time link token for a user and returns the raw token (only its hash is stored). */
+function create_password_token(int $userId, string $purpose): string
+{
+    $token = bin2hex(random_bytes(32));
+    $hours = $purpose === 'invite' ? 24 * 7 : 1;
+    // one live link per user: older unused links stop working
+    q('UPDATE hm_password_tokens SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [$userId]);
+    q('INSERT INTO hm_password_tokens (user_id, token_hash, purpose, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))',
+      [$userId, hash('sha256', $token), $purpose, $hours]);
+    return $token;
+}
+
+/** Returns the token row joined with its user if the token is valid, else null. */
+function find_password_token(string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) return null;
+    $r = q('SELECT t.*, u.name, u.email FROM hm_password_tokens t JOIN hm_users u ON u.id = t.user_id
+            WHERE t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > NOW()', [hash('sha256', $token)])->fetch();
+    return $r ?: null;
+}
+
+function send_password_link(array $user, string $purpose): bool
+{
+    $link = url('admin/reset.php?t=' . create_password_token((int)$user['id'], $purpose));
+    if ($purpose === 'invite') {
+        return send_mail($user['email'], 'You have been added to HLTV Awards Mingle', [
+            'Hi ' . e($user['name']) . ',',
+            'You have been given access to the HLTV Awards Mingle admin panel. Click the button below to choose your password and log in.',
+            'This link works once and is valid for 7 days.',
+        ], ['Set my password', $link]);
+    }
+    return send_mail($user['email'], 'Reset your HLTV Awards Mingle password', [
+        'Hi ' . e($user['name']) . ',',
+        'Someone (hopefully you) asked to reset the password for your HLTV Awards Mingle admin account. Click the button below to choose a new one.',
+        'This link works once and is valid for 1 hour. If you did not ask for this, you can ignore this email and your password stays the same.',
+    ], ['Choose a new password', $link]);
 }
 
 /** Accepted/declined guests whose current decision has not been emailed yet. */

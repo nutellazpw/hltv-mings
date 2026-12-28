@@ -25,8 +25,9 @@ page_header('Log in', true);
   <?= csrf_field() ?>
   <h2>Organiser login</h2>
   <?php if ($err): ?><p class="err"><?= e($err) ?></p><?php endif; ?>
-  <label class="field"><span>Email</span><input type="email" name="email" required autofocus></label>
-  <label class="field"><span>Password</span><input type="password" name="password" required></label>
+  <label class="field"><span>Email</span><input type="email" name="email" required autofocus autocomplete="username"></label>
+  <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
   <button class="btn btn-primary" type="submit">Log in</button>
+  <p class="small"><a href="forgot.php">Forgot password?</a></p>
 </form>
 <?php page_footer(true);

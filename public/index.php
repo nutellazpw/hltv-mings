@@ -78,13 +78,13 @@ page_header('Sign up');
   <div class="card card-success done-card" id="signup-done">
     <p class="done-check" aria-hidden="true">&#10003;</p>
     <h2>You're signed up, <?= e($doneSignup['first_name']) ?>!</h2>
-    <p>Thank you — your sign-up for HLTV Awards Mingle activities is complete.</p>
+    <p>Thank you - your sign-up for HLTV Awards Mingle activities is complete.</p>
     <div class="done-choices">
-      <div><span>1st choice</span><strong><?= e($p1['name'] ?? '—') ?></strong></div>
+      <div><span>1st choice</span><strong><?= e($p1['name'] ?? '-') ?></strong></div>
       <div><span>2nd choice</span><strong><?= e($p2['name'] ?? 'None') ?></strong></div>
     </div>
     <p>Spots are limited, so every sign-up is reviewed by the organisers. We will email you at <strong><?= e($doneSignup['email']) ?></strong> to let you know whether you have secured a spot.</p>
-    <p class="small muted">You can check your status at any time on your personal page — bookmark it if you like.</p>
+    <p class="small muted">You can check your status at any time on your personal page - bookmark it if you like.</p>
     <p><a class="btn" href="<?= e(status_link($doneSignup)) ?>">View my status</a></p>
   </div>
 <?php elseif (!$open): ?>
@@ -123,7 +123,7 @@ page_header('Sign up');
     </label>
     <label class="field<?= isset($errors['company']) ? ' has-err' : '' ?>">
       <span>Company / Position</span>
-      <input name="company" value="<?= e($old['company']) ?>" placeholder="e.g. Team Vitality – Content Manager" autocomplete="organization-title" maxlength="160" required>
+      <input name="company" value="<?= e($old['company']) ?>" placeholder="e.g. Team Vitality - Content Manager" autocomplete="organization-title" maxlength="160" required>
       <?php if (isset($errors['company'])): ?><em><?= e($errors['company']) ?></em><?php endif; ?>
     </label>
   </div>

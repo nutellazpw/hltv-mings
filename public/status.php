@@ -40,13 +40,13 @@ page_header('My status');
   </div>
 
   <?php if ($s['status'] === 'pending'): ?>
-    <div class="status-row"><span>1st choice</span><strong><?= e($prim['name'] ?? '—') ?></strong></div>
-    <div class="status-row"><span>2nd choice</span><strong><?= e($sec['name'] ?? '—') ?></strong></div>
+    <div class="status-row"><span>1st choice</span><strong><?= e($prim['name'] ?? '-') ?></strong></div>
+    <div class="status-row"><span>2nd choice</span><strong><?= e($sec['name'] ?? '-') ?></strong></div>
     <p class="muted">The organisers are reviewing sign-ups. You will get an email as soon as your spot is confirmed.</p>
   <?php elseif ($s['status'] === 'declined'): ?>
-    <p>Unfortunately both of your chosen activities are fully booked. Thanks for your interest — see you at the HLTV Awards!</p>
+    <p>Unfortunately both of your chosen activities are fully booked. Thanks for your interest - see you at the HLTV Awards!</p>
   <?php else: ?>
-    <div class="status-row"><span>Activity</span><strong><?= e($act['name'] ?? '—') ?></strong></div>
+    <div class="status-row"><span>Activity</span><strong><?= e($act['name'] ?? '-') ?></strong></div>
     <?php if (!empty($act['details'])): ?><div class="note"><?= nl2br(e($act['details'])) ?></div><?php endif; ?>
     <div class="status-row"><span>Group</span><strong><?= $grp ? e($grp['name']) : '<span class="muted">Not assigned yet</span>' ?></strong></div>
     <?php if ($grp && $grp['info']): ?><div class="note"><?= nl2br(e($grp['info'])) ?></div><?php endif; ?>

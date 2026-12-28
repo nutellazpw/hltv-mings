@@ -46,25 +46,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $s = q('SELECT * FROM hm_signups WHERE id = ?', [$id])->fetch();
                 if (!$notify && !$alreadyThere) q('UPDATE hm_signups SET notified = NULL WHERE id = ?', [$id]);
                 $sent = $notify ? mail_accepted($s) : null;
-                flash(full_name($s) . ' accepted for ' . $a['name'] . ($notify ? ($sent ? ' — email sent.' : ' — EMAIL FAILED, check Settings → Mail log.') : ' — email not sent yet.'), $sent === false ? 'err' : 'ok');
+                flash(full_name($s) . ' accepted for ' . $a['name'] . ($notify ? ($sent ? ' - email sent.' : ' - EMAIL FAILED, check Settings → Mail log.') : ' - email not sent yet.'), $sent === false ? 'err' : 'ok');
             }
         } elseif ($do === 'decline') {
             q('UPDATE hm_signups SET status = \'declined\', activity_id = NULL, group_id = NULL, checked_in = 0 WHERE id = ?', [$id]);
             if (!$notify) q('UPDATE hm_signups SET notified = NULL WHERE id = ?', [$id]);
             $sent = $notify ? mail_declined($s) : null;
-            flash(full_name($s) . ' declined' . ($notify ? ($sent ? ' — email sent.' : ' — EMAIL FAILED.') : ' — email not sent yet.'), $sent === false ? 'err' : 'ok');
+            flash(full_name($s) . ' declined' . ($notify ? ($sent ? ' - email sent.' : ' - EMAIL FAILED.') : ' - email not sent yet.'), $sent === false ? 'err' : 'ok');
         } elseif ($do === 'reset') {
             q('UPDATE hm_signups SET status = \'pending\', activity_id = NULL, group_id = NULL, checked_in = 0 WHERE id = ?', [$id]);
             flash(full_name($s) . ' moved back to pending (no email sent).');
         } elseif ($do === 'resend') {
             if ($s['status'] === 'pending') {
-                flash('Nothing to re-send yet — guests get no email until they are accepted or declined.', 'err');
+                flash('Nothing to re-send yet - guests get no email until they are accepted or declined.', 'err');
             } else {
                 $ok = match ($s['status']) {
                     'accepted' => $s['group_id'] ? mail_group($s) : mail_accepted($s),
                     default => mail_declined($s),
                 };
-                flash($ok ? 'Email re-sent to ' . $s['email'] . '.' : 'Email failed — check Settings → Mail log.', $ok ? 'ok' : 'err');
+                flash($ok ? 'Email re-sent to ' . $s['email'] . '.' : 'Email failed - check Settings → Mail log.', $ok ? 'ok' : 'err');
             }
         } elseif ($do === 'edit') {
             $fn = trim((string)$_POST['first_name']); $ln = trim((string)$_POST['last_name']);
@@ -144,7 +144,7 @@ page_header('Sign-ups', true);
 <form method="post" class="card notice-bar">
   <?= csrf_field() ?>
   <div><strong><?= count($unsent) ?> decision<?= count($unsent) === 1 ? '' : 's' ?> not emailed yet</strong>
-    <span class="small muted"><?= $nAcc ?> accepted · <?= $nDec ?> declined — guests don't know yet.</span></div>
+    <span class="small muted"><?= $nAcc ?> accepted · <?= $nDec ?> declined - guests don't know yet.</span></div>
   <button class="btn btn-primary" name="do" value="send_decisions" data-confirm="Email <?= count($unsent) ?> guests their result now? (<?= $nAcc ?> confirmations, <?= $nDec ?> declines)">Send decision emails</button>
 </form>
 <?php endif; ?>
@@ -179,7 +179,7 @@ page_header('Sign-ups', true);
 </form>
 
 <?php if (!$rows): ?>
-  <div class="card empty"><p class="muted">No sign-ups here<?= $fStatus === 'pending' ? ' — nothing waiting for review.' : '.' ?></p></div>
+  <div class="card empty"><p class="muted">No sign-ups here<?= $fStatus === 'pending' ? ' - nothing waiting for review.' : '.' ?></p></div>
 <?php endif; ?>
 
 <div class="rows">
@@ -205,9 +205,9 @@ page_header('Sign-ups', true);
     </div>
     <?php if (!empty($r['company'])): ?><div class="company small"><?= e($r['company']) ?></div><?php endif; ?>
     <div class="chips">
-      <span class="chip<?= $inAct && $p1 && $inAct === (int)$p1['id'] ? ' chip-in' : '' ?>"><em>1st</em><?= e($p1['name'] ?? '—') ?><?php if ($p1): ?> <b class="<?= has_room($p1) ? '' : 'full' ?>"><?= e(capacity_label($p1)) ?></b><?php endif; ?></span>
+      <span class="chip<?= $inAct && $p1 && $inAct === (int)$p1['id'] ? ' chip-in' : '' ?>"><em>1st</em><?= e($p1['name'] ?? '-') ?><?php if ($p1): ?> <b class="<?= has_room($p1) ? '' : 'full' ?>"><?= e(capacity_label($p1)) ?></b><?php endif; ?></span>
       <?php if ($p2): ?><span class="chip<?= $inAct === (int)$p2['id'] ? ' chip-in' : '' ?>"><em>2nd</em><?= e($p2['name']) ?> <b class="<?= has_room($p2) ? '' : 'full' ?>"><?= e(capacity_label($p2)) ?></b></span><?php endif; ?>
-      <?php if ($inAct && (!$p1 || $inAct !== (int)$p1['id']) && (!$p2 || $inAct !== (int)$p2['id'])): ?><span class="chip chip-in"><em>In</em><?= e($cur['name'] ?? '—') ?></span><?php endif; ?>
+      <?php if ($inAct && (!$p1 || $inAct !== (int)$p1['id']) && (!$p2 || $inAct !== (int)$p2['id'])): ?><span class="chip chip-in"><em>In</em><?= e($cur['name'] ?? '-') ?></span><?php endif; ?>
       <?php if ($r['group_name']): ?><span class="chip"><em>Group</em><?= e($r['group_name']) ?></span><?php endif; ?>
     </div>
     <form method="post" class="row-actions">
@@ -251,8 +251,8 @@ page_header('Sign-ups', true);
           <label class="field"><span>Phone</span><input type="tel" name="phone" value="<?= e($r['phone']) ?>"></label>
           <label class="field"><span>Discord</span><input name="discord" value="<?= e($r['discord'] ?? '') ?>" autocapitalize="off" spellcheck="false"></label>
           <label class="field"><span>Company / Position</span><input name="company" value="<?= e($r['company'] ?? '') ?>" maxlength="160"></label>
-          <label class="field"><span>1st choice</span><select name="primary"><option value="0">—</option><?php foreach ($acts as $a): ?><option value="<?= (int)$a['id'] ?>" <?= (int)$r['primary_activity_id'] === (int)$a['id'] ? 'selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?></select></label>
-          <label class="field"><span>2nd choice</span><select name="secondary"><option value="0">—</option><?php foreach ($acts as $a): ?><option value="<?= (int)$a['id'] ?>" <?= (int)$r['secondary_activity_id'] === (int)$a['id'] ? 'selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?></select></label>
+          <label class="field"><span>1st choice</span><select name="primary"><option value="0">-</option><?php foreach ($acts as $a): ?><option value="<?= (int)$a['id'] ?>" <?= (int)$r['primary_activity_id'] === (int)$a['id'] ? 'selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?></select></label>
+          <label class="field"><span>2nd choice</span><select name="secondary"><option value="0">-</option><?php foreach ($acts as $a): ?><option value="<?= (int)$a['id'] ?>" <?= (int)$r['secondary_activity_id'] === (int)$a['id'] ? 'selected' : '' ?>><?= e($a['name']) ?></option><?php endforeach; ?></select></label>
           <div class="inline span2">
             <button class="btn btn-primary" type="submit">Save details</button>
             <button class="btn btn-danger" name="do" value="delete" formnovalidate data-confirm="Delete this sign-up permanently?">Delete sign-up</button>

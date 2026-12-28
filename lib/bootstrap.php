@@ -40,7 +40,7 @@ register_shutdown_function(function () {
 
 $cfgFile = APP_ROOT . '/config.php';
 if (!is_file($cfgFile)) {
-    app_fail('Missing config.php — copy config.sample.php to config.php and fill it in.');
+    app_fail('Missing config.php - copy config.sample.php to config.php and fill it in.');
 }
 $GLOBALS['CFG'] = require $cfgFile;
 if (!is_array($GLOBALS['CFG'])) {

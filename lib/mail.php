@@ -80,7 +80,7 @@ function mail_template(string $title, array $paragraphs, ?array $button): string
         . '<h1 style="margin:0 0 20px;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:#E1C693;font-family:Orbitron,Arial,sans-serif">' . e($title) . '</h1>' . $body
         . '</td></tr>'
         . '<tr><td style="padding:18px 28px;background:#121212;font-size:12px;line-height:1.5;color:#8c877e">'
-        . 'This is an automated message — please do not reply to this email, replies are not monitored.<br>'
+        . 'This is an automated message - please do not reply to this email, replies are not monitored.<br>'
         . 'HLTV Awards Mingle · with help from <a href="https://relog.gg" style="color:#E1C693;text-decoration:none">Relog Media</a></td></tr>'
         . '</table></td></tr></table></body></html>';
 }
@@ -92,7 +92,7 @@ function mail_plaintext(array $paragraphs, ?array $button): string
         $t .= html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $p)), ENT_QUOTES, 'UTF-8') . "\n\n";
     }
     if ($button) $t .= $button[0] . ': ' . $button[1] . "\n\n";
-    return $t . "This is an automated message — please do not reply to this email.\n";
+    return $t . "This is an automated message - please do not reply to this email.\n";
 }
 
 /* ---------- Message types ----------
@@ -100,8 +100,8 @@ function mail_plaintext(array $paragraphs, ?array $button): string
    $ctx can override the activity / group (used by the admin email preview). */
 
 const MAIL_TYPES = [
-    'accepted' => ['label' => 'Spot confirmed',     'when' => 'When an admin presses Accept 1st / Accept 2nd / Accept into another activity with "Email guest" ticked — or later, with "Send decision emails" on the Sign-ups page.'],
-    'declined' => ['label' => 'No spot available',  'when' => 'When an admin presses Decline with "Email guest" ticked — or later, with "Send decision emails" on the Sign-ups page.'],
+    'accepted' => ['label' => 'Spot confirmed',     'when' => 'When an admin presses Accept 1st / Accept 2nd / Accept into another activity with "Email guest" ticked - or later, with "Send decision emails" on the Sign-ups page.'],
+    'declined' => ['label' => 'No spot available',  'when' => 'When an admin presses Decline with "Email guest" ticked - or later, with "Send decision emails" on the Sign-ups page.'],
     'group'    => ['label' => 'Group assignment',   'when' => 'Only when an admin presses "Email all groups" or "Email group" on the Groups page.'],
     'results'  => ['label' => 'Results published',  'when' => 'When an admin presses "Publish results" for an activity with "email participants" ticked.'],
 ];
@@ -116,11 +116,11 @@ function mail_build(string $type, array $s, array $ctx = []): array
             $sec  = $ctx['secondary'] ?? (!empty($s['secondary_activity_id']) ? activity((int)$s['secondary_activity_id']) : null);
             return ['We received your sign-up', [$hi,
                 'Thanks for signing up for HLTV Awards Mingle activities. We have received your choices:',
-                '<strong>1st choice:</strong> ' . e($prim['name'] ?? '—') . '<br><strong>2nd choice:</strong> ' . e($sec['name'] ?? '—'),
+                '<strong>1st choice:</strong> ' . e($prim['name'] ?? '-') . '<br><strong>2nd choice:</strong> ' . e($sec['name'] ?? '-'),
                 'Spots are limited, so every sign-up is reviewed by the organisers. You will receive another email letting you know whether you have secured a spot.'],
                 ['View my status', status_link($s)]];
         case 'accepted':
-            $p = [$hi, 'Good news — your spot is confirmed for <strong>' . e($act['name'] ?? '') . '</strong>.'];
+            $p = [$hi, 'Good news - your spot is confirmed for <strong>' . e($act['name'] ?? '') . '</strong>.'];
             if (!empty($act['details'])) $p[] = nl2br(e($act['details']));
             $p[] = 'We will let you know which group you are in closer to the activity. You can always check your status at the link below.';
             return ['You are in: ' . ($act['name'] ?? 'activity confirmed'), $p, ['View my status', status_link($s)]];
@@ -134,7 +134,7 @@ function mail_build(string $type, array $s, array $ctx = []): array
             if (!empty($g['info'])) $p[] = nl2br(e($g['info']));
             if (!empty($act['details'])) $p[] = nl2br(e($act['details']));
             $p[] = 'Your status page shows your group and teammates, and will show results after the activity.';
-            return ['Your group: ' . ($g['name'] ?? '') . ' — ' . ($act['name'] ?? ''), $p, ['View my group', status_link($s)]];
+            return ['Your group: ' . ($g['name'] ?? '') . ' - ' . ($act['name'] ?? ''), $p, ['View my group', status_link($s)]];
         case 'results':
             return ['Results are in: ' . ($act['name'] ?? ''), [$hi,
                 'Results for <strong>' . e($act['name'] ?? '') . '</strong> are now live. Thanks for taking part!'],
